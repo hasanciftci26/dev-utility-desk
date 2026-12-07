@@ -252,6 +252,40 @@
                 font-size: 22px;
             }
 
+            .format-controls {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                margin: 14px 0 0;
+            }
+
+            .format-controls label {
+                font-weight: 650;
+            }
+
+            select {
+                min-height: 42px;
+                padding: 0 12px;
+                font: inherit;
+                color: inherit;
+                background: white;
+                border: 1px solid #b9c2ce;
+                border-radius: 9px;
+                outline: none;
+                cursor: pointer;
+            }
+
+            select:focus {
+                border-color: #2667d8;
+                box-shadow: 0 0 0 3px rgba(38, 103, 216, 0.12);
+            }
+
+            #fmtOutput {
+                max-height: 600px;
+                overflow: auto;
+                tab-size: 4;
+            }
+
             @media (max-width: 600px) {
                 main {
                     margin-top: 24px;
@@ -312,6 +346,16 @@
                     data-tab="jsonPanel"
                 >
                     JSON → Single Line
+                </button>
+                <button
+                    class="tab-button"
+                    type="button"
+                    role="tab"
+                    aria-selected="false"
+                    aria-controls="fmtPanel"
+                    data-tab="fmtPanel"
+                >
+                    JSON Formatter
                 </button>
             </nav>
 
@@ -398,6 +442,40 @@
                         <button id="jsonCopy" type="button" disabled>Copy</button>
                     </div>
                     <pre id="jsonOutput" aria-live="polite"></pre>
+                </section>
+            </div>
+
+            <div id="fmtPanel" class="card tool-panel" role="tabpanel">
+                <span class="tool-label">Formatter</span>
+                <h2>JSON Formatter</h2>
+                <p class="subtitle">Paste valid JSON below to pretty-print it with the indentation you prefer.</p>
+
+                <label class="title" for="fmtInput">JSON</label>
+                <textarea
+                    id="fmtInput"
+                    placeholder='Paste JSON here, for example: {"name": "John", "active": true}'
+                    spellcheck="false"
+                ></textarea>
+                <div id="fmtError" class="error hidden" role="alert"></div>
+
+                <div class="format-controls">
+                    <label for="fmtIndent">Indent</label>
+                    <select id="fmtIndent">
+                        <option value="4" selected>4 spaces</option>
+                        <option value="2">2 spaces</option>
+                        <option value="tab">Tab</option>
+                    </select>
+                </div>
+
+                <section class="result">
+                    <div class="result-head">
+                        <div>
+                            <strong>Formatted JSON</strong>
+                            <div id="fmtStats" class="stats"></div>
+                        </div>
+                        <button id="fmtCopy" type="button" disabled>Copy</button>
+                    </div>
+                    <pre id="fmtOutput" aria-live="polite"></pre>
                 </section>
             </div>
         </main>
@@ -604,8 +682,67 @@
             jsonInput.addEventListener("input", updateJsonConverter);
             jsonCopyButton.addEventListener("click", copyJsonResult);
 
+            // ── JSON Formatter tab ──
+            const fmtInput = document.getElementById("fmtInput");
+            const fmtOutput = document.getElementById("fmtOutput");
+            const fmtStats = document.getElementById("fmtStats");
+            const fmtError = document.getElementById("fmtError");
+            const fmtCopyButton = document.getElementById("fmtCopy");
+            const fmtIndent = document.getElementById("fmtIndent");
+
+            function updateJsonFormatter() {
+                const value = fmtInput.value.trim();
+
+                if (!value) {
+                    fmtOutput.textContent = "";
+                    fmtStats.textContent = "";
+                    fmtError.textContent = "";
+                    fmtError.classList.add("hidden");
+                    fmtCopyButton.disabled = true;
+                    return;
+                }
+
+                try {
+                    const indent = fmtIndent.value === "tab" ? "\t" : Number(fmtIndent.value);
+                    const formatted = JSON.stringify(JSON.parse(value), null, indent);
+                    const lineCount = formatted.split("\n").length;
+                    fmtOutput.textContent = formatted;
+                    fmtStats.textContent = `${lineCount} line${lineCount === 1 ? "" : "s"} · ${formatted.length} characters`;
+                    fmtError.textContent = "";
+                    fmtError.classList.add("hidden");
+                    fmtCopyButton.disabled = false;
+                } catch (e) {
+                    fmtOutput.textContent = "";
+                    fmtStats.textContent = "Unable to format JSON";
+                    fmtError.textContent = `Invalid JSON: ${e.message}`;
+                    fmtError.classList.remove("hidden");
+                    fmtCopyButton.disabled = true;
+                }
+            }
+
+            async function copyFormattedJson() {
+                if (!fmtOutput.textContent) return;
+
+                try {
+                    await navigator.clipboard.writeText(fmtOutput.textContent);
+                    fmtCopyButton.textContent = "Copied!";
+                } catch (err) {
+                    console.error("Failed to copy formatted JSON to clipboard:", err);
+                    fmtCopyButton.textContent = "Copy failed";
+                }
+
+                setTimeout(() => {
+                    fmtCopyButton.textContent = "Copy";
+                }, 1000);
+            }
+
+            fmtInput.addEventListener("input", updateJsonFormatter);
+            fmtIndent.addEventListener("change", updateJsonFormatter);
+            fmtCopyButton.addEventListener("click", copyFormattedJson);
+
             update();
             updateJsonConverter();
+            updateJsonFormatter();
         </script>
     </body>
 </html>
