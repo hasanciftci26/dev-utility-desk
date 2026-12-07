@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Dev Utility Desk</title>
+        <style>
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                margin: 0;
+                font-family: system-ui, sans-serif;
+                background: #f6f7f9;
+                color: #182230;
+            }
+
+            main {
+                width: 100%;
+                max-width: 1500px;
+                margin: 48px auto;
+                padding: 0 32px;
+            }
+
+            .card {
+                background: white;
+                border: 1px solid #d8dee6;
+                border-radius: 14px;
+                padding: 24px;
+            }
+
+            h1 {
+                margin: 0 0 6px;
+                font-size: 24px;
+            }
+
+            .subtitle {
+                margin: 0 0 24px;
+                color: #5c6675;
+            }
+
+            fieldset {
+                border: 0;
+                padding: 0;
+                margin: 0 0 20px;
+            }
+
+            legend,
+            label.title {
+                display: block;
+                font-weight: 650;
+                margin-bottom: 10px;
+            }
+
+            .options {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 12px;
+            }
+
+            .option {
+                display: flex;
+                gap: 10px;
+                border: 1px solid #d8dee6;
+                border-radius: 10px;
+                padding: 14px;
+                cursor: pointer;
+            }
+
+            .option small {
+                display: block;
+                color: #687384;
+                margin-top: 2px;
+            }
+
+            input[type="text"] {
+                width: 100%;
+                min-height: 44px;
+                padding: 10px 12px;
+                font: inherit;
+                border: 1px solid #b9c2ce;
+                border-radius: 9px;
+                outline: none;
+            }
+
+            input[type="text"]:focus {
+                border-color: #2667d8;
+                box-shadow: 0 0 0 3px rgba(38, 103, 216, 0.12);
+            }
+
+            .result {
+                margin-top: 22px;
+                border-top: 1px solid #e1e5eb;
+                padding-top: 20px;
+            }
+
+            .result-head {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                margin-bottom: 10px;
+            }
+
+            .stats {
+                color: #687384;
+                font-size: 14px;
+            }
+
+            pre {
+                margin: 0;
+                padding: 14px;
+                overflow-x: auto;
+                white-space: pre;
+                background: #f6f7f9;
+                border: 1px solid #d8dee6;
+                border-radius: 9px;
+                font:
+                    13px/1.5 ui-monospace,
+                    SFMono-Regular,
+                    Menlo,
+                    Consolas,
+                    monospace;
+            }
+
+            button {
+                min-height: 42px;
+                border: 0;
+                border-radius: 9px;
+                padding: 0 16px;
+                background: #1f5fc4;
+                color: white;
+                font-weight: 650;
+                cursor: pointer;
+            }
+
+            button:disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+            }
+
+            .error {
+                color: #b42318;
+                font-size: 14px;
+                margin-top: 8px;
+            }
+
+            .hidden {
+                display: none;
+            }
+
+            textarea {
+                width: 100%;
+                min-height: 220px;
+                padding: 12px;
+                font:
+                    13px/1.5 ui-monospace,
+                    SFMono-Regular,
+                    Menlo,
+                    Consolas,
+                    monospace;
+                border: 1px solid #b9c2ce;
+                border-radius: 9px;
+                outline: none;
+                resize: vertical;
+            }
+
+            textarea:focus {
+                border-color: #2667d8;
+                box-shadow: 0 0 0 3px rgba(38, 103, 216, 0.12);
+            }
+
+            .app-header {
+                margin-bottom: 28px;
+                padding: 4px 2px;
+            }
+
+            .brand {
+                display: inline-flex;
+                align-items: center;
+                gap: 10px;
+                margin-bottom: 10px;
+                font-weight: 750;
+                letter-spacing: -0.02em;
+                font-size: 28px;
+            }
+
+            .brand-mark {
+                display: grid;
+                place-items: center;
+                width: 38px;
+                height: 38px;
+                border-radius: 11px;
+                background: #182230;
+                color: white;
+                font:
+                    700 18px/1 ui-monospace,
+                    SFMono-Regular,
+                    Menlo,
+                    Consolas,
+                    monospace;
+            }
+
+            .app-header p {
+                margin: 0;
+                color: #687384;
+            }
+
+            .tool-tabs {
+                display: flex;
+                gap: 8px;
+                margin-bottom: 16px;
+                padding: 6px;
+                background: #e9edf3;
+                border-radius: 12px;
+                width: fit-content;
+            }
+
+            .tab-button {
+                min-height: 40px;
+                background: transparent;
+                color: #5c6675;
+                padding: 0 16px;
+            }
+
+            .tab-button.active {
+                background: white;
+                color: #182230;
+                box-shadow: 0 1px 3px rgba(24, 34, 48, 0.12);
+            }
+
+            .tool-panel {
+                display: none;
+            }
+            .tool-panel.active {
+                display: block;
+            }
+
+            .tool-label {
+                display: inline-block;
+                margin-bottom: 8px;
+                color: #1f5fc4;
+                font-size: 12px;
+                font-weight: 750;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+            }
+
+            .card h2 {
+                margin: 0 0 6px;
+                font-size: 22px;
+            }
+
+            @media (max-width: 600px) {
+                main {
+                    margin-top: 24px;
+                    padding: 0 16px;
+                }
+
+                .card {
+                    padding: 18px;
+                }
+
+                .options {
+                    grid-template-columns: 1fr;
+                }
+
+                .tool-tabs {
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    width: 100%;
+                }
+
+                .tab-button {
+                    padding: 0 10px;
+                }
+
+                .brand {
+                    font-size: 24px;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <header class="app-header">
+                <div class="brand"><span class="brand-mark">&lt;/&gt;</span> Dev Utility Desk</div>
+                <p>
+                    A focused collection of small developer tools for formatting, generating, and transforming everyday
+                    text.
+                </p>
+            </header>
+
+            <nav class="tool-tabs" role="tablist" aria-label="Developer tools">
+                <button
+                    class="tab-button active"
+                    type="button"
+                    role="tab"
+                    aria-selected="true"
+                    aria-controls="separatorPanel"
+                    data-tab="separatorPanel"
+                >
+                    Separator Generator
+                </button>
+                <button
+                    class="tab-button"
+                    type="button"
+                    role="tab"
+                    aria-selected="false"
+                    aria-controls="jsonPanel"
+                    data-tab="jsonPanel"
+                >
+                    JSON → Single Line
+                </button>
+            </nav>
+
+            <div id="separatorPanel" class="card tool-panel active" role="tabpanel">
+                <span class="tool-label">Generator</span>
+                <h2>Separator Generator</h2>
+                <p class="subtitle">
+                    Generate fixed-width separator comments using U+2500 Box Drawings Light Horizontal.
+                </p>
+
+                <fieldset>
+                    <legend>Mode</legend>
+                    <div class="options">
+                        <label class="option">
+                            <input type="radio" name="mode" value="code" checked />
+                            <span
+                                ><strong>JavaScript / TypeScript / Java</strong
+                                ><small>3-line comment block</small></span
+                            >
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="mode" value="i18n" />
+                            <span><strong>i18n</strong><small>140-character section title</small></span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="mode" value="mta" />
+                            <span><strong>MTA</strong><small>140 / 100-character separators</small></span>
+                        </label>
+                    </div>
+                </fieldset>
+
+                <fieldset id="mtaOptions" class="hidden">
+                    <legend>MTA separator type</legend>
+                    <div class="options">
+                        <label class="option">
+                            <input type="radio" name="separatorType" value="140" checked />
+                            <span><strong>Section Separator Title</strong><small>140 characters total</small></span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="separatorType" value="100" />
+                            <span
+                                ><strong>Module / Resource Separator Title</strong
+                                ><small>100 characters total</small></span
+                            >
+                        </label>
+                    </div>
+                </fieldset>
+
+                <label class="title" for="title">Title</label>
+                <input id="title" type="text" placeholder="Enter the title..." autocomplete="off" />
+                <div id="error" class="error hidden" role="alert"></div>
+
+                <section class="result">
+                    <div class="result-head">
+                        <div>
+                            <strong>Generated separator</strong>
+                            <div id="stats" class="stats"></div>
+                        </div>
+                        <button id="copy" type="button">Copy</button>
+                    </div>
+                    <pre id="output" aria-live="polite"></pre>
+                </section>
+            </div>
+
+            <div id="jsonPanel" class="card tool-panel" role="tabpanel">
+                <span class="tool-label">Formatter</span>
+                <h2>JSON to Single Line</h2>
+                <p class="subtitle">Paste valid JSON below to convert it into a compact single-line value.</p>
+
+                <label class="title" for="jsonInput">JSON</label>
+                <textarea
+                    id="jsonInput"
+                    placeholder='Paste JSON here, for example: {"name": "John", "active": true}'
+                    spellcheck="false"
+                ></textarea>
+                <div id="jsonError" class="error hidden" role="alert"></div>
+
+                <section class="result">
+                    <div class="result-head">
+                        <div>
+                            <strong>Single-line JSON</strong>
+                            <div id="jsonStats" class="stats"></div>
+                        </div>
+                        <button id="jsonCopy" type="button" disabled>Copy</button>
+                    </div>
+                    <pre id="jsonOutput" aria-live="polite"></pre>
+                </section>
+            </div>
+        </main>
+
+        <script>
+            const titleInput = document.getElementById("title");
+            const output = document.getElementById("output");
+            const stats = document.getElementById("stats");
+            const error = document.getElementById("error");
+            const copyButton = document.getElementById("copy");
+            const modeRadios = document.querySelectorAll('input[name="mode"]');
+            const separatorRadios = document.querySelectorAll('input[name="separatorType"]');
+            const mtaOptions = document.getElementById("mtaOptions");
+            const jsonInput = document.getElementById("jsonInput");
+            const jsonOutput = document.getElementById("jsonOutput");
+            const jsonStats = document.getElementById("jsonStats");
+            const jsonError = document.getElementById("jsonError");
+            const jsonCopyButton = document.getElementById("jsonCopy");
+
+            function selectedMode() {
+                return document.querySelector('input[name="mode"]:checked').value;
+            }
+
+            function targetLength() {
+                return Number(document.querySelector('input[name="separatorType"]:checked').value);
+            }
+
+            function createHashSeparator(text, totalLength) {
+                const prefix = "# ";
+                const cleanText = text.trim();
+
+                if (!cleanText) {
+                    return {
+                        value: prefix + "─".repeat(totalLength - prefix.length),
+                        left: totalLength - prefix.length,
+                        right: 0,
+                        empty: true,
+                    };
+                }
+
+                const center = ` ${cleanText} `;
+                const lineCount = totalLength - prefix.length - center.length;
+
+                if (lineCount < 0) {
+                    throw new Error(
+                        `Title is ${Math.abs(lineCount)} character${Math.abs(lineCount) === 1 ? "" : "s"} too long.`
+                    );
+                }
+
+                const left = Math.floor(lineCount / 2);
+                const right = lineCount - left;
+
+                return {
+                    value: prefix + "─".repeat(left) + center + "─".repeat(right),
+                    left,
+                    right,
+                    empty: false,
+                };
+            }
+
+            function createCodeSeparator(text) {
+                const totalLength = 156;
+                const prefix = "// ";
+                const border = prefix + "─".repeat(totalLength - prefix.length);
+                const cleanText = text.trim();
+
+                const maxTitleLength = totalLength - prefix.length;
+
+                if (cleanText.length > maxTitleLength) {
+                    throw new Error(
+                        `Title is ${cleanText.length - maxTitleLength} character${
+                            cleanText.length - maxTitleLength === 1 ? "" : "s"
+                        } too long.`
+                    );
+                }
+
+                const middle = prefix + cleanText;
+
+                return {
+                    value: `${border}\n${middle}\n${border}`,
+                    borderLength: border.length,
+                    middleLength: middle.length,
+                };
+            }
+
+            function update() {
+                const mode = selectedMode();
+                mtaOptions.classList.toggle("hidden", mode !== "mta");
+
+                // Keep the result empty until a title is entered
+                if (!titleInput.value.trim()) {
+                    output.textContent = "";
+                    stats.textContent = "";
+                    error.textContent = "";
+                    error.classList.add("hidden");
+                    copyButton.disabled = true;
+                    return;
+                }
+
+                try {
+                    if (mode === "code") {
+                        const result = createCodeSeparator(titleInput.value);
+                        output.textContent = result.value;
+                        stats.textContent = `3 lines · borders ${result.borderLength} characters · title line ${result.middleLength} characters`;
+                    } else {
+                        const total = mode === "i18n" ? 140 : targetLength();
+                        const result = createHashSeparator(titleInput.value, total);
+                        output.textContent = result.value;
+                        stats.textContent = result.empty
+                            ? `${result.value.length} / ${total} characters`
+                            : `${result.value.length} / ${total} characters · ${result.left} left · ${result.right} right`;
+                    }
+
+                    error.classList.add("hidden");
+                    copyButton.disabled = false;
+                } catch (e) {
+                    output.textContent = "";
+                    stats.textContent = "Unable to generate separator";
+                    error.textContent = e.message;
+                    error.classList.remove("hidden");
+                    copyButton.disabled = true;
+                }
+            }
+
+            async function copyResult() {
+                if (!output.textContent) return;
+
+                try {
+                    await navigator.clipboard.writeText(output.textContent);
+                    copyButton.textContent = "Copied!";
+                } catch (error) {
+                    console.error("Failed to copy to clipboard:", error);
+                    copyButton.textContent = "Copy failed";
+                }
+
+                setTimeout(() => {
+                    copyButton.textContent = "Copy";
+                }, 1000);
+            }
+
+            function updateJsonConverter() {
+                const value = jsonInput.value.trim();
+
+                if (!value) {
+                    jsonOutput.textContent = "";
+                    jsonStats.textContent = "";
+                    jsonError.textContent = "";
+                    jsonError.classList.add("hidden");
+                    jsonCopyButton.disabled = true;
+                    return;
+                }
+
+                try {
+                    const parsed = JSON.parse(value);
+                    const singleLine = JSON.stringify(parsed);
+                    jsonOutput.textContent = singleLine;
+                    jsonStats.textContent = `${singleLine.length} characters`;
+                    jsonError.textContent = "";
+                    jsonError.classList.add("hidden");
+                    jsonCopyButton.disabled = false;
+                } catch (e) {
+                    jsonOutput.textContent = "";
+                    jsonStats.textContent = "Unable to convert JSON";
+                    jsonError.textContent = `Invalid JSON: ${e.message}`;
+                    jsonError.classList.remove("hidden");
+                    jsonCopyButton.disabled = true;
+                }
+            }
+
+            async function copyJsonResult() {
+                if (!jsonOutput.textContent) return;
+
+                try {
+                    await navigator.clipboard.writeText(jsonOutput.textContent);
+                    jsonCopyButton.textContent = "Copied!";
+                } catch (error) {
+                    console.error("Failed to copy JSON to clipboard:", error);
+                    jsonCopyButton.textContent = "Copy failed";
+                }
+
+                setTimeout(() => {
+                    jsonCopyButton.textContent = "Copy";
+                }, 1000);
+            }
+
+            const tabButtons = document.querySelectorAll(".tab-button");
+            const toolPanels = document.querySelectorAll(".tool-panel");
+
+            function activateTab(panelId) {
+                tabButtons.forEach((button) => {
+                    const active = button.dataset.tab === panelId;
+                    button.classList.toggle("active", active);
+                    button.setAttribute("aria-selected", String(active));
+                });
+                toolPanels.forEach((panel) => panel.classList.toggle("active", panel.id === panelId));
+            }
+
+            tabButtons.forEach((button) => button.addEventListener("click", () => activateTab(button.dataset.tab)));
+
+            titleInput.addEventListener("input", update);
+            modeRadios.forEach((radio) => radio.addEventListener("change", update));
+            separatorRadios.forEach((radio) => radio.addEventListener("change", update));
+            copyButton.addEventListener("click", copyResult);
+            jsonInput.addEventListener("input", updateJsonConverter);
+            jsonCopyButton.addEventListener("click", copyJsonResult);
+
+            update();
+            updateJsonConverter();
+        </script>
+    </body>
+</html>
