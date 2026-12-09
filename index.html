@@ -3,12 +3,18 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <!-- Safety: this page may not load or send anything over the network. Only its own inline code runs. -->
+        <meta
+            http-equiv="Content-Security-Policy"
+            content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"
+        />
+        <meta name="referrer" content="no-referrer" />
         <title>Dev Utility Desk</title>
         <link
             rel="icon"
             type="image/svg+xml"
             href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23182230'/%3E%3Ctext x='32' y='42' font-family='monospace' font-size='28' font-weight='700' text-anchor='middle' fill='white'%3E%26lt;/%26gt;%3C/text%3E%3C/svg%3E"
-        />        
+        />
         <style>
             * {
                 box-sizing: border-box;
@@ -79,17 +85,23 @@
                 margin-top: 2px;
             }
 
-            input[type="text"] {
+            input[type="text"],
+            input[type="number"],
+            input[type="search"] {
                 width: 100%;
                 min-height: 44px;
                 padding: 10px 12px;
                 font: inherit;
+                color: inherit;
+                background: white;
                 border: 1px solid #b9c2ce;
                 border-radius: 9px;
                 outline: none;
             }
 
-            input[type="text"]:focus {
+            input[type="text"]:focus,
+            input[type="number"]:focus,
+            input[type="search"]:focus {
                 border-color: #2667d8;
                 box-shadow: 0 0 0 3px rgba(38, 103, 216, 0.12);
             }
@@ -127,6 +139,17 @@
                     Menlo,
                     Consolas,
                     monospace;
+                tab-size: 4;
+            }
+
+            pre.wrap {
+                white-space: pre-wrap;
+                word-break: break-all;
+            }
+
+            pre.scroll {
+                max-height: 600px;
+                overflow: auto;
             }
 
             button {
@@ -136,13 +159,28 @@
                 padding: 0 16px;
                 background: #1f5fc4;
                 color: white;
+                font: inherit;
                 font-weight: 650;
                 cursor: pointer;
+            }
+
+            button:focus-visible {
+                outline: 3px solid rgba(38, 103, 216, 0.35);
+                outline-offset: 2px;
             }
 
             button:disabled {
                 opacity: 0.5;
                 cursor: not-allowed;
+            }
+
+            button.secondary {
+                background: #eef2f7;
+                color: #182230;
+            }
+
+            button.secondary:hover:not(:disabled) {
+                background: #e2e8f0;
             }
 
             .error {
@@ -152,7 +190,7 @@
             }
 
             .hidden {
-                display: none;
+                display: none !important;
             }
 
             textarea {
@@ -165,10 +203,16 @@
                     Menlo,
                     Consolas,
                     monospace;
+                color: inherit;
                 border: 1px solid #b9c2ce;
                 border-radius: 9px;
                 outline: none;
                 resize: vertical;
+                tab-size: 4;
+            }
+
+            textarea.compact {
+                min-height: 120px;
             }
 
             textarea:focus {
@@ -176,7 +220,31 @@
                 box-shadow: 0 0 0 3px rgba(38, 103, 216, 0.12);
             }
 
+            select {
+                min-height: 42px;
+                padding: 0 12px;
+                font: inherit;
+                color: inherit;
+                background: white;
+                border: 1px solid #b9c2ce;
+                border-radius: 9px;
+                outline: none;
+                cursor: pointer;
+            }
+
+            select:focus {
+                border-color: #2667d8;
+                box-shadow: 0 0 0 3px rgba(38, 103, 216, 0.12);
+            }
+
+            /* ── Header ── */
+
             .app-header {
+                display: flex;
+                align-items: flex-end;
+                justify-content: space-between;
+                gap: 16px;
+                flex-wrap: wrap;
                 margin-bottom: 28px;
                 padding: 4px 2px;
             }
@@ -212,32 +280,113 @@
                 color: #687384;
             }
 
-            .tool-tabs {
-                display: flex;
+            .local-pill {
+                display: inline-flex;
+                align-items: center;
                 gap: 8px;
-                margin-bottom: 16px;
-                padding: 6px;
-                background: #e9edf3;
-                border-radius: 12px;
-                width: fit-content;
+                padding: 8px 12px;
+                border-radius: 999px;
+                background: #e8f5ee;
+                color: #1b6b43;
+                font-size: 13px;
+                font-weight: 650;
+            }
+
+            .local-pill::before {
+                content: "";
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                background: #2e9e63;
+            }
+
+            /* ── Layout with sidebar ── */
+
+            .layout {
+                display: grid;
+                grid-template-columns: 260px minmax(0, 1fr);
+                gap: 24px;
+                align-items: start;
+            }
+
+            .sidebar {
+                position: sticky;
+                top: 24px;
+                background: white;
+                border: 1px solid #d8dee6;
+                border-radius: 14px;
+                padding: 14px;
+            }
+
+            .nav-search {
+                margin-bottom: 4px;
+            }
+
+            .nav-group-title {
+                margin: 14px 10px 6px;
+                color: #8a94a3;
+                font-size: 11px;
+                font-weight: 750;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
             }
 
             .tab-button {
-                min-height: 40px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                width: 100%;
+                min-height: 42px;
+                margin-bottom: 2px;
+                padding: 0 8px;
                 background: transparent;
                 color: #5c6675;
-                padding: 0 16px;
+                text-align: left;
+                font-weight: 600;
+            }
+
+            .tab-button:hover {
+                background: #f1f4f8;
+                color: #182230;
             }
 
             .tab-button.active {
-                background: white;
-                color: #182230;
-                box-shadow: 0 1px 3px rgba(24, 34, 48, 0.12);
+                background: #eaf1fd;
+                color: #1f5fc4;
+            }
+
+            .tab-icon {
+                display: grid;
+                place-items: center;
+                flex-shrink: 0;
+                width: 28px;
+                height: 28px;
+                border-radius: 8px;
+                background: #f1f4f8;
+                color: #5c6675;
+                font:
+                    700 11px/1 ui-monospace,
+                    SFMono-Regular,
+                    Menlo,
+                    Consolas,
+                    monospace;
+            }
+
+            .tab-button.active .tab-icon {
+                background: #1f5fc4;
+                color: white;
+            }
+
+            .nav-empty {
+                margin: 12px 10px 4px;
+                color: #8a94a3;
+                font-size: 14px;
             }
 
             .tool-panel {
                 display: none;
             }
+
             .tool-panel.active {
                 display: block;
             }
@@ -257,38 +406,282 @@
                 font-size: 22px;
             }
 
-            .format-controls {
+            /* ── Shared tool controls ── */
+
+            .control-row {
                 display: flex;
+                flex-wrap: wrap;
                 align-items: center;
-                gap: 12px;
-                margin: 14px 0 0;
+                gap: 12px 20px;
+                margin-top: 14px;
             }
 
-            .format-controls label {
+            .control-row > label:not(.check) {
                 font-weight: 650;
             }
 
-            select {
-                min-height: 42px;
-                padding: 0 12px;
-                font: inherit;
-                color: inherit;
-                background: white;
-                border: 1px solid #b9c2ce;
-                border-radius: 9px;
-                outline: none;
+            .check {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                font-weight: 600;
                 cursor: pointer;
             }
 
-            select:focus {
-                border-color: #2667d8;
-                box-shadow: 0 0 0 3px rgba(38, 103, 216, 0.12);
+            .check input {
+                width: 16px;
+                height: 16px;
+                accent-color: #1f5fc4;
             }
 
-            #fmtOutput {
-                max-height: 600px;
-                overflow: auto;
-                tab-size: 4;
+            .check.is-disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+            }
+
+            .actions {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .segmented {
+                display: inline-flex;
+                gap: 4px;
+                padding: 4px;
+                background: #e9edf3;
+                border-radius: 11px;
+            }
+
+            .segmented label {
+                position: relative;
+                cursor: pointer;
+            }
+
+            .segmented input {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                opacity: 0;
+            }
+
+            .segmented span {
+                display: block;
+                padding: 8px 16px;
+                border-radius: 8px;
+                color: #5c6675;
+                font-weight: 650;
+            }
+
+            .segmented input:checked + span {
+                background: white;
+                color: #182230;
+                box-shadow: 0 1px 3px rgba(24, 34, 48, 0.12);
+            }
+
+            .segmented input:focus-visible + span {
+                outline: 3px solid rgba(38, 103, 216, 0.35);
+            }
+
+            #formatIndentRow {
+                margin: 14px 0 0;
+            }
+
+            #uuidCount {
+                width: 110px;
+            }
+
+            .stat-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                gap: 12px;
+            }
+
+            .stat-tile {
+                padding: 14px;
+                background: #fbfcfd;
+                border: 1px solid #d8dee6;
+                border-radius: 10px;
+            }
+
+            .stat-tile span {
+                display: block;
+                margin-bottom: 4px;
+                color: #687384;
+                font-size: 13px;
+            }
+
+            .stat-tile strong {
+                font-size: 24px;
+                font-variant-numeric: tabular-nums;
+            }
+
+            .grid-2 {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 16px;
+            }
+
+            .claims {
+                display: grid;
+                gap: 8px;
+                margin: 0;
+            }
+
+            .claim {
+                display: grid;
+                grid-template-columns: 70px minmax(0, 1fr);
+                gap: 12px;
+                padding: 10px 12px;
+                background: #fbfcfd;
+                border: 1px solid #e1e5eb;
+                border-radius: 9px;
+                font-size: 14px;
+            }
+
+            .claim dt {
+                font: 650 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+                color: #5c6675;
+            }
+
+            .claim dd {
+                margin: 0;
+                word-break: break-word;
+            }
+
+            .badge {
+                display: inline-block;
+                padding: 4px 10px;
+                border-radius: 999px;
+                font-size: 13px;
+                font-weight: 650;
+            }
+
+            .badge.ok {
+                background: #e8f5ee;
+                color: #1b6b43;
+            }
+
+            .badge.bad {
+                background: #fdecea;
+                color: #b42318;
+            }
+
+            .badge.warn {
+                background: #fff4e0;
+                color: #8a5300;
+            }
+
+            .note {
+                margin: 8px 0 0;
+                color: #687384;
+                font-size: 14px;
+            }
+
+            .badge.neutral {
+                background: #eef2f7;
+                color: #5c6675;
+            }
+
+            .notice {
+                margin: 0 0 20px;
+                padding: 14px 16px;
+                background: #fff8eb;
+                border: 1px solid #f3d9a4;
+                border-radius: 10px;
+                color: #5e3d00;
+                font-size: 14px;
+                line-height: 1.5;
+            }
+
+            .notice strong {
+                display: block;
+                margin-bottom: 4px;
+                color: #3f2a00;
+            }
+
+            .notice p {
+                margin: 0;
+            }
+
+            .notice p + p {
+                margin-top: 6px;
+            }
+
+            #compatBanner {
+                margin-bottom: 24px;
+            }
+
+            .claim-note {
+                display: block;
+                margin-top: 2px;
+                color: #8a94a3;
+                font-size: 12px;
+            }
+
+            .inline-status {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 8px 12px;
+                margin-top: 12px;
+                font-size: 14px;
+                font-weight: 650;
+            }
+
+            @media (max-width: 900px) {
+                .layout {
+                    /* minmax(0, 1fr) lets the tab strip scroll instead of widening the page */
+                    grid-template-columns: minmax(0, 1fr);
+                    gap: 16px;
+                }
+
+                .sidebar {
+                    position: static;
+                    padding: 6px;
+                    background: #e9edf3;
+                    border: 0;
+                    border-radius: 12px;
+                }
+
+                .nav-search,
+                .nav-group-title,
+                .nav-empty {
+                    display: none !important;
+                }
+
+                .tool-nav {
+                    display: flex;
+                    gap: 6px;
+                    overflow-x: auto;
+                    scrollbar-width: thin;
+                }
+
+                .nav-group {
+                    display: contents;
+                }
+
+                .tab-button {
+                    width: auto;
+                    flex-shrink: 0;
+                    margin: 0;
+                    padding: 0 12px 0 6px;
+                    white-space: nowrap;
+                }
+
+                .tab-button:hover {
+                    background: transparent;
+                }
+
+                .tab-button.active {
+                    background: white;
+                    color: #182230;
+                    box-shadow: 0 1px 3px rgba(24, 34, 48, 0.12);
+                }
+
+                .grid-2 {
+                    grid-template-columns: 1fr;
+                }
             }
 
             @media (max-width: 600px) {
@@ -305,16 +698,6 @@
                     grid-template-columns: 1fr;
                 }
 
-                .tool-tabs {
-                    display: grid;
-                    grid-template-columns: 1fr 1fr;
-                    width: 100%;
-                }
-
-                .tab-button {
-                    padding: 0 10px;
-                }
-
                 .brand {
                     font-size: 24px;
                 }
@@ -324,168 +707,442 @@
     <body>
         <main>
             <header class="app-header">
-                <div class="brand"><span class="brand-mark">&lt;/&gt;</span> Dev Utility Desk</div>
-                <p>
-                    A focused collection of small developer tools for formatting, generating, and transforming everyday
-                    text.
-                </p>
+                <div>
+                    <div class="brand"><span class="brand-mark">&lt;/&gt;</span> Dev Utility Desk</div>
+                    <p>
+                        A focused collection of small developer tools for formatting, generating, and transforming
+                        everyday text.
+                    </p>
+                </div>
+                <span class="local-pill">Runs locally · nothing leaves your browser</span>
             </header>
 
-            <nav class="tool-tabs" role="tablist" aria-label="Developer tools">
-                <button
-                    class="tab-button active"
-                    type="button"
-                    role="tab"
-                    aria-selected="true"
-                    aria-controls="separatorPanel"
-                    data-tab="separatorPanel"
-                >
-                    Separator Generator
-                </button>
-                <button
-                    class="tab-button"
-                    type="button"
-                    role="tab"
-                    aria-selected="false"
-                    aria-controls="jsonPanel"
-                    data-tab="jsonPanel"
-                >
-                    JSON → Single Line
-                </button>
-                <button
-                    class="tab-button"
-                    type="button"
-                    role="tab"
-                    aria-selected="false"
-                    aria-controls="fmtPanel"
-                    data-tab="fmtPanel"
-                >
-                    JSON Formatter
-                </button>
-            </nav>
+            <div id="compatBanner" class="notice hidden" role="status"></div>
 
-            <div id="separatorPanel" class="card tool-panel active" role="tabpanel">
-                <span class="tool-label">Generator</span>
-                <h2>Separator Generator</h2>
-                <p class="subtitle">
-                    Generate fixed-width separator comments using U+2500 Box Drawings Light Horizontal.
-                </p>
-
-                <fieldset>
-                    <legend>Mode</legend>
-                    <div class="options">
-                        <label class="option">
-                            <input type="radio" name="mode" value="code" checked />
-                            <span
-                                ><strong>JavaScript / TypeScript / Java</strong
-                                ><small>3-line comment block</small></span
+            <div class="layout">
+                <aside class="sidebar">
+                    <input
+                        id="toolSearch"
+                        class="nav-search"
+                        type="search"
+                        placeholder="Search tools..."
+                        aria-label="Search tools"
+                        autocomplete="off"
+                    />
+                    <nav
+                        id="toolNav"
+                        class="tool-nav"
+                        role="tablist"
+                        aria-label="Developer tools"
+                        aria-orientation="vertical"
+                    >
+                        <div class="nav-group">
+                            <div class="nav-group-title">Generators</div>
+                            <button
+                                class="tab-button active"
+                                type="button"
+                                role="tab"
+                                aria-selected="true"
+                                aria-controls="separatorPanel"
+                                data-tab="separatorPanel"
+                                data-keywords="comment divider line"
                             >
-                        </label>
-                        <label class="option">
-                            <input type="radio" name="mode" value="i18n" />
-                            <span><strong>i18n</strong><small>140-character section title</small></span>
-                        </label>
-                        <label class="option">
-                            <input type="radio" name="mode" value="mta" />
-                            <span><strong>MTA</strong><small>140 / 100-character separators</small></span>
-                        </label>
-                    </div>
-                </fieldset>
-
-                <fieldset id="mtaOptions" class="hidden">
-                    <legend>MTA separator type</legend>
-                    <div class="options">
-                        <label class="option">
-                            <input type="radio" name="separatorType" value="140" checked />
-                            <span><strong>Section Separator Title</strong><small>140 characters total</small></span>
-                        </label>
-                        <label class="option">
-                            <input type="radio" name="separatorType" value="100" />
-                            <span
-                                ><strong>Module / Resource Separator Title</strong
-                                ><small>100 characters total</small></span
+                                <span class="tab-icon" aria-hidden="true">──</span>
+                                <span class="tab-name">Separator Generator</span>
+                            </button>
+                            <button
+                                class="tab-button"
+                                type="button"
+                                role="tab"
+                                aria-selected="false"
+                                aria-controls="uuidPanel"
+                                data-tab="uuidPanel"
+                                data-keywords="guid id random v4"
                             >
-                        </label>
-                    </div>
-                </fieldset>
-
-                <label class="title" for="title">Title</label>
-                <input id="title" type="text" placeholder="Enter the title..." autocomplete="off" />
-                <div id="error" class="error hidden" role="alert"></div>
-
-                <section class="result">
-                    <div class="result-head">
-                        <div>
-                            <strong>Generated separator</strong>
-                            <div id="stats" class="stats"></div>
+                                <span class="tab-icon" aria-hidden="true">ID</span>
+                                <span class="tab-name">UUID Generator</span>
+                            </button>
                         </div>
-                        <button id="copy" type="button">Copy</button>
-                    </div>
-                    <pre id="output" aria-live="polite"></pre>
-                </section>
-            </div>
 
-            <div id="jsonPanel" class="card tool-panel" role="tabpanel">
-                <span class="tool-label">Formatter</span>
-                <h2>JSON to Single Line</h2>
-                <p class="subtitle">Paste valid JSON below to convert it into a compact single-line value.</p>
-
-                <label class="title" for="jsonInput">JSON</label>
-                <textarea
-                    id="jsonInput"
-                    placeholder='Paste JSON here, for example: {"name": "John", "active": true}'
-                    spellcheck="false"
-                ></textarea>
-                <div id="jsonError" class="error hidden" role="alert"></div>
-
-                <section class="result">
-                    <div class="result-head">
-                        <div>
-                            <strong>Single-line JSON</strong>
-                            <div id="jsonStats" class="stats"></div>
+                        <div class="nav-group">
+                            <div class="nav-group-title">JSON</div>
+                            <button
+                                class="tab-button"
+                                type="button"
+                                role="tab"
+                                aria-selected="false"
+                                aria-controls="jsonPanel"
+                                data-tab="jsonPanel"
+                                data-keywords="minify compact"
+                            >
+                                <span class="tab-icon" aria-hidden="true">{}</span>
+                                <span class="tab-name">JSON → Single Line</span>
+                            </button>
+                            <button
+                                class="tab-button"
+                                type="button"
+                                role="tab"
+                                aria-selected="false"
+                                aria-controls="fmtPanel"
+                                data-tab="fmtPanel"
+                                data-keywords="pretty beautify indent"
+                            >
+                                <span class="tab-icon" aria-hidden="true">{ }</span>
+                                <span class="tab-name">JSON Formatter</span>
+                            </button>
                         </div>
-                        <button id="jsonCopy" type="button" disabled>Copy</button>
-                    </div>
-                    <pre id="jsonOutput" aria-live="polite"></pre>
-                </section>
-            </div>
 
-            <div id="fmtPanel" class="card tool-panel" role="tabpanel">
-                <span class="tool-label">Formatter</span>
-                <h2>JSON Formatter</h2>
-                <p class="subtitle">Paste valid JSON below to pretty-print it with the indentation you prefer.</p>
-
-                <label class="title" for="fmtInput">JSON</label>
-                <textarea
-                    id="fmtInput"
-                    placeholder='Paste JSON here, for example: {"name": "John", "active": true}'
-                    spellcheck="false"
-                ></textarea>
-                <div id="fmtError" class="error hidden" role="alert"></div>
-
-                <div class="format-controls">
-                    <label for="fmtIndent">Indent</label>
-                    <select id="fmtIndent">
-                        <option value="4" selected>4 spaces</option>
-                        <option value="2">2 spaces</option>
-                        <option value="tab">Tab</option>
-                    </select>
-                </div>
-
-                <section class="result">
-                    <div class="result-head">
-                        <div>
-                            <strong>Formatted JSON</strong>
-                            <div id="fmtStats" class="stats"></div>
+                        <div class="nav-group">
+                            <div class="nav-group-title">Encoding</div>
+                            <button
+                                class="tab-button"
+                                type="button"
+                                role="tab"
+                                aria-selected="false"
+                                aria-controls="b64Panel"
+                                data-tab="b64Panel"
+                                data-keywords="encode decode url-safe"
+                            >
+                                <span class="tab-icon" aria-hidden="true">64</span>
+                                <span class="tab-name">Base64</span>
+                            </button>
+                            <button
+                                class="tab-button"
+                                type="button"
+                                role="tab"
+                                aria-selected="false"
+                                aria-controls="jwtPanel"
+                                data-tab="jwtPanel"
+                                data-keywords="token decode bearer auth"
+                            >
+                                <span class="tab-icon" aria-hidden="true">JWT</span>
+                                <span class="tab-name">JWT Decoder</span>
+                            </button>
                         </div>
-                        <button id="fmtCopy" type="button" disabled>Copy</button>
+
+                        <div class="nav-group">
+                            <div class="nav-group-title">Text</div>
+                            <button
+                                class="tab-button"
+                                type="button"
+                                role="tab"
+                                aria-selected="false"
+                                aria-controls="countPanel"
+                                data-tab="countPanel"
+                                data-keywords="characters words lines length bytes"
+                            >
+                                <span class="tab-icon" aria-hidden="true">Aa</span>
+                                <span class="tab-name">Character Counter</span>
+                            </button>
+                        </div>
+                    </nav>
+                    <p id="navEmpty" class="nav-empty hidden">No tools match.</p>
+                </aside>
+
+                <section class="tool-area">
+                    <!-- ── Separator Generator ── -->
+                    <div id="separatorPanel" class="card tool-panel active" role="tabpanel">
+                        <span class="tool-label">Generator</span>
+                        <h2>Separator Generator</h2>
+                        <p class="subtitle">
+                            Generate fixed-width separator comments using U+2500 Box Drawings Light Horizontal.
+                        </p>
+
+                        <fieldset>
+                            <legend>Mode</legend>
+                            <div class="options">
+                                <label class="option">
+                                    <input type="radio" name="mode" value="code" checked />
+                                    <span
+                                        ><strong>JavaScript / TypeScript / Java</strong
+                                        ><small>3-line comment block</small></span
+                                    >
+                                </label>
+                                <label class="option">
+                                    <input type="radio" name="mode" value="i18n" />
+                                    <span><strong>i18n</strong><small>140-character section title</small></span>
+                                </label>
+                                <label class="option">
+                                    <input type="radio" name="mode" value="mta" />
+                                    <span><strong>MTA</strong><small>140 / 100-character separators</small></span>
+                                </label>
+                            </div>
+                        </fieldset>
+
+                        <fieldset id="mtaOptions" class="hidden">
+                            <legend>MTA separator type</legend>
+                            <div class="options">
+                                <label class="option">
+                                    <input type="radio" name="separatorType" value="140" checked />
+                                    <span
+                                        ><strong>Section Separator Title</strong><small>140 characters total</small></span
+                                    >
+                                </label>
+                                <label class="option">
+                                    <input type="radio" name="separatorType" value="100" />
+                                    <span
+                                        ><strong>Module / Resource Separator Title</strong
+                                        ><small>100 characters total</small></span
+                                    >
+                                </label>
+                            </div>
+                        </fieldset>
+
+                        <label class="title" for="title">Title</label>
+                        <input id="title" type="text" placeholder="Enter the title..." autocomplete="off" />
+                        <div id="error" class="error hidden" role="alert"></div>
+
+                        <section class="result">
+                            <div class="result-head">
+                                <div>
+                                    <strong>Generated separator</strong>
+                                    <div id="stats" class="stats"></div>
+                                </div>
+                                <button id="copy" type="button">Copy</button>
+                            </div>
+                            <pre id="output" aria-live="polite"></pre>
+                        </section>
                     </div>
-                    <pre id="fmtOutput" aria-live="polite"></pre>
+
+                    <!-- ── UUID Generator ── -->
+                    <div id="uuidPanel" class="card tool-panel" role="tabpanel">
+                        <span class="tool-label">Generator</span>
+                        <h2>UUID Generator</h2>
+                        <p class="subtitle">Generate random version 4 UUIDs using your browser's secure random generator.</p>
+
+                        <div class="control-row">
+                            <label for="uuidCount">How many</label>
+                            <input id="uuidCount" type="number" min="1" max="1000" value="1" />
+                            <label class="check"><input id="uuidUpper" type="checkbox" /> Uppercase</label>
+                            <label class="check"><input id="uuidNoHyphens" type="checkbox" /> No hyphens</label>
+                            <button id="uuidGenerate" type="button">Generate</button>
+                        </div>
+                        <div id="uuidError" class="error hidden" role="alert"></div>
+
+                        <section class="result">
+                            <div class="result-head">
+                                <div>
+                                    <strong>Generated UUIDs</strong>
+                                    <div id="uuidStats" class="stats"></div>
+                                </div>
+                                <button id="uuidCopy" type="button" disabled>Copy</button>
+                            </div>
+                            <pre id="uuidOutput" class="scroll" aria-live="polite"></pre>
+                        </section>
+                    </div>
+
+                    <!-- ── JSON → Single Line ── -->
+                    <div id="jsonPanel" class="card tool-panel" role="tabpanel">
+                        <span class="tool-label">Formatter</span>
+                        <h2>JSON to Single Line</h2>
+                        <p class="subtitle">Paste valid JSON below to convert it into a compact single-line value.</p>
+
+                        <label class="title" for="jsonInput">JSON</label>
+                        <textarea
+                            id="jsonInput"
+                            placeholder='Paste JSON here, for example: {"name": "John", "active": true}'
+                            spellcheck="false"
+                        ></textarea>
+                        <div id="jsonError" class="error hidden" role="alert"></div>
+
+                        <section class="result">
+                            <div class="result-head">
+                                <div>
+                                    <strong>Single-line JSON</strong>
+                                    <div id="jsonStats" class="stats"></div>
+                                </div>
+                                <button id="jsonCopy" type="button" disabled>Copy</button>
+                            </div>
+                            <pre id="jsonOutput" aria-live="polite"></pre>
+                        </section>
+                    </div>
+
+                    <!-- ── JSON Formatter ── -->
+                    <div id="fmtPanel" class="card tool-panel" role="tabpanel">
+                        <span class="tool-label">Formatter</span>
+                        <h2>JSON Formatter</h2>
+                        <p class="subtitle">Paste valid JSON below to pretty-print it with the indentation you prefer.</p>
+
+                        <label class="title" for="fmtInput">JSON</label>
+                        <textarea
+                            id="fmtInput"
+                            placeholder='Paste JSON here, for example: {"name": "John", "active": true}'
+                            spellcheck="false"
+                        ></textarea>
+                        <div id="fmtError" class="error hidden" role="alert"></div>
+
+                        <div id="formatIndentRow" class="control-row">
+                            <label for="fmtIndent">Indent</label>
+                            <select id="fmtIndent">
+                                <option value="4" selected>4 spaces</option>
+                                <option value="2">2 spaces</option>
+                                <option value="tab">Tab</option>
+                            </select>
+                        </div>
+
+                        <section class="result">
+                            <div class="result-head">
+                                <div>
+                                    <strong>Formatted JSON</strong>
+                                    <div id="fmtStats" class="stats"></div>
+                                </div>
+                                <button id="fmtCopy" type="button" disabled>Copy</button>
+                            </div>
+                            <pre id="fmtOutput" class="scroll" aria-live="polite"></pre>
+                        </section>
+                    </div>
+
+                    <!-- ── Base64 ── -->
+                    <div id="b64Panel" class="card tool-panel" role="tabpanel">
+                        <span class="tool-label">Encoding</span>
+                        <h2>Base64 Encode / Decode</h2>
+                        <p class="subtitle">
+                            Convert text to and from Base64. Text is handled as UTF-8, so accents and emoji work.
+                        </p>
+
+                        <div class="control-row" style="margin: 0 0 18px">
+                            <div class="segmented" role="radiogroup" aria-label="Direction">
+                                <label><input type="radio" name="b64Mode" value="encode" checked /><span>Encode</span></label>
+                                <label><input type="radio" name="b64Mode" value="decode" /><span>Decode</span></label>
+                            </div>
+                            <label id="b64UrlSafeLabel" class="check"
+                                ><input id="b64UrlSafe" type="checkbox" /> URL-safe (- and _, no padding)</label
+                            >
+                        </div>
+
+                        <label id="b64InputLabel" class="title" for="b64Input">Text</label>
+                        <textarea id="b64Input" placeholder="Type or paste text to encode..." spellcheck="false"></textarea>
+                        <div id="b64Error" class="error hidden" role="alert"></div>
+
+                        <section class="result">
+                            <div class="result-head">
+                                <div>
+                                    <strong id="b64OutputTitle">Base64</strong>
+                                    <div id="b64Stats" class="stats"></div>
+                                </div>
+                                <div class="actions">
+                                    <button id="b64Swap" class="secondary" type="button" disabled>Use as input ⇅</button>
+                                    <button id="b64Copy" type="button" disabled>Copy</button>
+                                </div>
+                            </div>
+                            <pre id="b64Output" class="wrap scroll" aria-live="polite"></pre>
+                        </section>
+                    </div>
+
+                    <!-- ── JWT Decoder ── -->
+                    <div id="jwtPanel" class="card tool-panel" role="tabpanel">
+                        <span class="tool-label">Encoding</span>
+                        <h2>JWT Decoder</h2>
+                        <p class="subtitle">
+                            Decode a JSON Web Token into its header, payload and signature. This tool only decodes; it
+                            does not verify signatures.
+                        </p>
+
+                        <div class="notice" role="note">
+                            <strong>Decoding a JWT does not verify its signature or prove that it is authentic.</strong>
+                            <p>
+                                Anyone can create a JWT with any contents, and anyone holding a JWT can read it. Treat
+                                everything shown here as unverified claims. Your application must verify the signature and
+                                check issuer, audience, expiry and any other rules before trusting a token.
+                            </p>
+                        </div>
+
+                        <label class="title" for="jwtInput">Token</label>
+                        <textarea
+                            id="jwtInput"
+                            class="compact"
+                            placeholder="Paste a JWT (eyJhbGciOi...). A leading &quot;Bearer &quot; is removed automatically."
+                            spellcheck="false"
+                            autocomplete="off"
+                            autocapitalize="off"
+                        ></textarea>
+                        <div id="jwtError" class="error hidden" role="alert"></div>
+
+                        <div id="jwtResult" class="hidden">
+                            <section class="result">
+                                <div class="result-head">
+                                    <div>
+                                        <strong>Decoded contents</strong>
+                                        <div class="stats">Readable by anyone. Nothing here has been verified.</div>
+                                    </div>
+                                    <span class="badge neutral">Not verified</span>
+                                </div>
+                                <dl id="jwtClaims" class="claims"></dl>
+                                <div class="inline-status">
+                                    <span>Time claims (exp / nbf):</span>
+                                    <span id="jwtStatus" class="badge"></span>
+                                </div>
+                                <p class="note">
+                                    Time claims are compared with your device clock, with no leeway. They say nothing about
+                                    whether the token is authentic.
+                                </p>
+                            </section>
+
+                            <section class="result grid-2">
+                                <div>
+                                    <div class="result-head">
+                                        <strong>Header</strong>
+                                        <button id="jwtHeaderCopy" class="secondary" type="button">Copy</button>
+                                    </div>
+                                    <pre id="jwtHeader" class="scroll"></pre>
+                                </div>
+                                <div>
+                                    <div class="result-head">
+                                        <strong>Payload</strong>
+                                        <button id="jwtPayloadCopy" class="secondary" type="button">Copy</button>
+                                    </div>
+                                    <pre id="jwtPayload" class="scroll"></pre>
+                                </div>
+                            </section>
+
+                            <section class="result">
+                                <div class="result-head">
+                                    <div>
+                                        <strong>Signature</strong>
+                                        <div id="jwtSignatureStats" class="stats"></div>
+                                    </div>
+                                    <button id="jwtSignatureCopy" class="secondary" type="button">Copy</button>
+                                </div>
+                                <pre id="jwtSignature" class="wrap"></pre>
+                                <p class="note">Shown as-is from the token. It has not been checked.</p>
+                            </section>
+                        </div>
+                    </div>
+
+                    <!-- ── Character Counter ── -->
+                    <div id="countPanel" class="card tool-panel" role="tabpanel">
+                        <span class="tool-label">Text</span>
+                        <h2>Character Counter</h2>
+                        <p class="subtitle">Count characters, words, lines and bytes as you type.</p>
+
+                        <div class="result-head">
+                            <label class="title" for="countInput" style="margin: 0">Text</label>
+                            <button id="countClear" class="secondary" type="button">Clear</button>
+                        </div>
+                        <textarea id="countInput" placeholder="Type or paste text..."></textarea>
+
+                        <section class="result">
+                            <div class="stat-grid" aria-live="polite">
+                                <div class="stat-tile"><span>Characters</span><strong id="countChars">0</strong></div>
+                                <div class="stat-tile">
+                                    <span>Without spaces</span><strong id="countNoSpaces">0</strong>
+                                </div>
+                                <div class="stat-tile"><span>Words</span><strong id="countWords">0</strong></div>
+                                <div class="stat-tile"><span>Lines</span><strong id="countLines">0</strong></div>
+                                <div class="stat-tile"><span>Paragraphs</span><strong id="countParagraphs">0</strong></div>
+                                <div class="stat-tile"><span>UTF-8 bytes</span><strong id="countBytes">0</strong></div>
+                            </div>
+                            <p class="note">Emoji and accented letters count as one character each, as you see them.</p>
+                            <div id="countError" class="error hidden" role="alert"></div>
+                        </section>
+                    </div>
                 </section>
             </div>
         </main>
 
         <script>
+            "use strict";
+
             const titleInput = document.getElementById("title");
             const output = document.getElementById("output");
             const stats = document.getElementById("stats");
@@ -500,6 +1157,28 @@
             const jsonError = document.getElementById("jsonError");
             const jsonCopyButton = document.getElementById("jsonCopy");
 
+            // ── Character counting (shared) ──
+            // Counts user-perceived characters (grapheme clusters), so an emoji, an accented letter or a
+            // combined character counts as one. Requires Intl.Segmenter; there is deliberately no fallback.
+            const graphemeSegmenter =
+                typeof Intl !== "undefined" && typeof Intl.Segmenter === "function"
+                    ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
+                    : null;
+
+            const SEGMENTER_UNSUPPORTED_MESSAGE =
+                "Accurate character counting needs Intl.Segmenter, which this browser doesn't support. Please use a current version of Chrome, Edge, Firefox or Safari.";
+
+            function graphemeLength(text) {
+                if (!graphemeSegmenter) throw new Error(SEGMENTER_UNSUPPORTED_MESSAGE);
+                let count = 0;
+                for (const _ of graphemeSegmenter.segment(text)) count++;
+                return count;
+            }
+
+            function tooLongError(over) {
+                return new Error(`Title is ${over} character${over === 1 ? "" : "s"} too long.`);
+            }
+
             function selectedMode() {
                 return document.querySelector('input[name="mode"]:checked').value;
             }
@@ -508,33 +1187,37 @@
                 return Number(document.querySelector('input[name="separatorType"]:checked').value);
             }
 
+            // All lengths below are grapheme counts, never UTF-16 .length.
             function createHashSeparator(text, totalLength) {
                 const prefix = "# ";
+                const prefixLength = graphemeLength(prefix);
                 const cleanText = text.trim();
 
                 if (!cleanText) {
+                    const value = prefix + "─".repeat(totalLength - prefixLength);
                     return {
-                        value: prefix + "─".repeat(totalLength - prefix.length),
-                        left: totalLength - prefix.length,
+                        value,
+                        charCount: graphemeLength(value),
+                        left: totalLength - prefixLength,
                         right: 0,
                         empty: true,
                     };
                 }
 
                 const center = ` ${cleanText} `;
-                const lineCount = totalLength - prefix.length - center.length;
+                const lineCount = totalLength - prefixLength - graphemeLength(center);
 
                 if (lineCount < 0) {
-                    throw new Error(
-                        `Title is ${Math.abs(lineCount)} character${Math.abs(lineCount) === 1 ? "" : "s"} too long.`
-                    );
+                    throw tooLongError(Math.abs(lineCount));
                 }
 
                 const left = Math.floor(lineCount / 2);
                 const right = lineCount - left;
+                const value = prefix + "─".repeat(left) + center + "─".repeat(right);
 
                 return {
-                    value: prefix + "─".repeat(left) + center + "─".repeat(right),
+                    value,
+                    charCount: graphemeLength(value),
                     left,
                     right,
                     empty: false,
@@ -544,31 +1227,37 @@
             function createCodeSeparator(text) {
                 const totalLength = 156;
                 const prefix = "// ";
-                const border = prefix + "─".repeat(totalLength - prefix.length);
+                const border = prefix + "─".repeat(totalLength - graphemeLength(prefix));
                 const cleanText = text.trim();
-
-                const maxTitleLength = totalLength - prefix.length;
-
-                if (cleanText.length > maxTitleLength) {
-                    throw new Error(
-                        `Title is ${cleanText.length - maxTitleLength} character${
-                            cleanText.length - maxTitleLength === 1 ? "" : "s"
-                        } too long.`
-                    );
-                }
-
                 const middle = prefix + cleanText;
+
+                // Measure the whole title line so the prefix and title are counted exactly as written
+                const middleLength = graphemeLength(middle);
+
+                if (middleLength > totalLength) {
+                    throw tooLongError(middleLength - totalLength);
+                }
 
                 return {
                     value: `${border}\n${middle}\n${border}`,
-                    borderLength: border.length,
-                    middleLength: middle.length,
+                    borderLength: graphemeLength(border),
+                    middleLength,
                 };
             }
 
             function update() {
                 const mode = selectedMode();
                 mtaOptions.classList.toggle("hidden", mode !== "mta");
+
+                // Without Intl.Segmenter the lengths would be wrong, so show a message instead
+                if (!graphemeSegmenter) {
+                    output.textContent = "";
+                    stats.textContent = "";
+                    error.textContent = SEGMENTER_UNSUPPORTED_MESSAGE;
+                    error.classList.remove("hidden");
+                    copyButton.disabled = true;
+                    return;
+                }
 
                 // Keep the result empty until a title is entered
                 if (!titleInput.value.trim()) {
@@ -590,8 +1279,8 @@
                         const result = createHashSeparator(titleInput.value, total);
                         output.textContent = result.value;
                         stats.textContent = result.empty
-                            ? `${result.value.length} / ${total} characters`
-                            : `${result.value.length} / ${total} characters · ${result.left} left · ${result.right} right`;
+                            ? `${result.charCount} / ${total} characters`
+                            : `${result.charCount} / ${total} characters · ${result.left} left · ${result.right} right`;
                     }
 
                     error.classList.add("hidden");
@@ -666,6 +1355,7 @@
                 }, 1000);
             }
 
+            // ── Navigation ──
             const tabButtons = document.querySelectorAll(".tab-button");
             const toolPanels = document.querySelectorAll(".tool-panel");
 
@@ -676,9 +1366,56 @@
                     button.setAttribute("aria-selected", String(active));
                 });
                 toolPanels.forEach((panel) => panel.classList.toggle("active", panel.id === panelId));
+
+                // Remember the open tool in the address bar so links and refreshes return to it
+                try {
+                    history.replaceState(null, "", `#${panelId}`);
+                } catch (err) {
+                    /* ignore, e.g. some sandboxed previews */
+                }
             }
 
-            tabButtons.forEach((button) => button.addEventListener("click", () => activateTab(button.dataset.tab)));
+            tabButtons.forEach((button) =>
+                button.addEventListener("click", () => {
+                    activateTab(button.dataset.tab);
+                    button.scrollIntoView({ block: "nearest", inline: "nearest" });
+                })
+            );
+
+            const toolSearch = document.getElementById("toolSearch");
+            const navEmpty = document.getElementById("navEmpty");
+
+            function filterTools() {
+                const query = toolSearch.value.trim().toLowerCase();
+                let anyVisible = false;
+
+                document.querySelectorAll(".nav-group").forEach((group) => {
+                    let groupVisible = false;
+                    group.querySelectorAll(".tab-button").forEach((button) => {
+                        const haystack = `${button.querySelector(".tab-name").textContent} ${
+                            button.dataset.keywords || ""
+                        } ${group.querySelector(".nav-group-title").textContent}`.toLowerCase();
+                        const match = !query || haystack.includes(query);
+                        button.classList.toggle("hidden", !match);
+                        if (match) groupVisible = true;
+                    });
+                    group.classList.toggle("hidden", !groupVisible);
+                    if (groupVisible) anyVisible = true;
+                });
+
+                navEmpty.classList.toggle("hidden", anyVisible);
+            }
+
+            toolSearch.addEventListener("input", filterTools);
+            toolSearch.addEventListener("keydown", (e) => {
+                if (e.key === "Enter") {
+                    const first = document.querySelector(".tab-button:not(.hidden)");
+                    if (first) {
+                        activateTab(first.dataset.tab);
+                        first.focus();
+                    }
+                }
+            });
 
             titleInput.addEventListener("input", update);
             modeRadios.forEach((radio) => radio.addEventListener("change", update));
@@ -745,9 +1482,598 @@
             fmtIndent.addEventListener("change", updateJsonFormatter);
             fmtCopyButton.addEventListener("click", copyFormattedJson);
 
+            // ── Shared helpers for the new tools ──
+
+            // Copies text and briefly shows feedback on the button.
+            async function copyText(button, text) {
+                if (!text) return;
+                if (!button.dataset.label) button.dataset.label = button.textContent;
+
+                try {
+                    await navigator.clipboard.writeText(text);
+                    button.textContent = "Copied!";
+                } catch (err) {
+                    console.error("Failed to copy to clipboard:", err);
+                    button.textContent = "Copy failed";
+                }
+
+                clearTimeout(button._copyTimer);
+                button._copyTimer = setTimeout(() => {
+                    button.textContent = button.dataset.label;
+                }, 1000);
+            }
+
+            function showError(element, message) {
+                element.textContent = message;
+                element.classList.remove("hidden");
+            }
+
+            function hideError(element) {
+                element.textContent = "";
+                element.classList.add("hidden");
+            }
+
+            const utf8Encoder = new TextEncoder();
+            const utf8Decoder = new TextDecoder("utf-8", { fatal: true });
+
+            // ── Browser support ──
+            // Modern browsers only: missing APIs produce a clear message, never a legacy fallback.
+            const supports = {
+                randomUUID: typeof crypto !== "undefined" && typeof crypto.randomUUID === "function",
+                segmenter: graphemeSegmenter !== null,
+            };
+
+            function showCompatBanner() {
+                const missing = [];
+                if (!supports.randomUUID) missing.push("UUID Generator (crypto.randomUUID)");
+                if (!supports.segmenter) missing.push("Separator Generator and Character Counter (Intl.Segmenter)");
+                if (!missing.length) return;
+
+                const banner = document.getElementById("compatBanner");
+                const title = document.createElement("strong");
+                title.textContent = "Some tools are unavailable in this browser";
+                const text = document.createElement("p");
+                text.textContent = `Not available: ${missing.join(", ")}. Please use a current version of Chrome, Edge, Firefox or Safari, and open this page over HTTPS or as a local file.`;
+                banner.replaceChildren(title, text);
+                banner.classList.remove("hidden");
+            }
+
+            function bytesToBase64(bytes) {
+                let binary = "";
+                const chunkSize = 0x8000;
+                for (let i = 0; i < bytes.length; i += chunkSize) {
+                    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+                }
+                return btoa(binary);
+            }
+
+            // Strict decoder for the Base64 tool. Accepts the standard (+ /) or URL-safe (- _) alphabet,
+            // padded or unpadded. Whitespace such as line breaks is ignored. Padding is validated
+            // before anything is normalised, and the input must be canonical.
+            function base64ToBytes(text) {
+                const input = text.replace(/\s+/g, "");
+                if (!input) throw new Error("There is nothing to decode.");
+
+                // Split into data and padding without discarding anything
+                const firstPad = input.indexOf("=");
+                const data = firstPad === -1 ? input : input.slice(0, firstPad);
+                const padding = firstPad === -1 ? "" : input.slice(firstPad);
+
+                if (!/^=*$/.test(padding)) {
+                    throw new Error('Padding ("=") can only appear at the very end of Base64 input.');
+                }
+                if (/[^A-Za-z0-9+/_-]/.test(data)) {
+                    throw new Error(
+                        'The input contains characters that are not valid Base64. Use A–Z, a–z, 0–9 and + / (or - _ for URL-safe), with optional "=" padding at the end.'
+                    );
+                }
+                if (/[+/]/.test(data) && /[-_]/.test(data)) {
+                    throw new Error("The input mixes standard (+ /) and URL-safe (- _) Base64 characters.");
+                }
+                if (data.length % 4 === 1) {
+                    throw new Error("The input has an invalid length for Base64. A character may be missing or extra.");
+                }
+                if (padding) {
+                    const needed = (4 - (data.length % 4)) % 4;
+                    if (needed === 0) {
+                        throw new Error('The input has "=" padding where none is needed.');
+                    }
+                    if (padding.length !== needed) {
+                        throw new Error(
+                            `Incorrect padding: this input needs exactly ${needed} "=" at the end, but has ${padding.length}.`
+                        );
+                    }
+                }
+
+                // Validation passed; now normalise to standard padded Base64 and decode
+                const standard = data.replace(/-/g, "+").replace(/_/g, "/");
+                const binary = atob(standard + "=".repeat((4 - (standard.length % 4)) % 4));
+                const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+
+                // Reject non-canonical input (unused bits set in the last character)
+                if (bytesToBase64(bytes).replace(/=+$/, "") !== standard) {
+                    throw new Error(
+                        "The input is not canonical Base64: its last character doesn't match what a Base64 encoder would produce."
+                    );
+                }
+                return bytes;
+            }
+
+            function toUrlSafe(base64) {
+                return base64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+            }
+
+            function plural(count, word) {
+                return `${count.toLocaleString()} ${word}${count === 1 ? "" : "s"}`;
+            }
+
+            // ── UUID Generator ──
+            const uuidCount = document.getElementById("uuidCount");
+            const uuidUpper = document.getElementById("uuidUpper");
+            const uuidNoHyphens = document.getElementById("uuidNoHyphens");
+            const uuidGenerateButton = document.getElementById("uuidGenerate");
+            const uuidOutput = document.getElementById("uuidOutput");
+            const uuidStats = document.getElementById("uuidStats");
+            const uuidError = document.getElementById("uuidError");
+            const uuidCopyButton = document.getElementById("uuidCopy");
+            let uuidList = [];
+
+            function renderUuids() {
+                const formatted = uuidList.map((id) => {
+                    let value = id;
+                    if (uuidNoHyphens.checked) value = value.replace(/-/g, "");
+                    if (uuidUpper.checked) value = value.toUpperCase();
+                    return value;
+                });
+
+                uuidOutput.textContent = formatted.join("\n");
+                uuidStats.textContent = uuidList.length ? `${plural(uuidList.length, "UUID")} · version 4` : "";
+                uuidCopyButton.disabled = uuidList.length === 0;
+            }
+
+            // Removes previous results so stale UUIDs can never be shown or copied after a failed request
+            function clearUuidResults() {
+                uuidList = [];
+                renderUuids(); // empties the output and stats, and disables Copy
+            }
+
+            function generateUuids() {
+                if (!supports.randomUUID) {
+                    clearUuidResults();
+                    showError(
+                        uuidError,
+                        "This browser can't generate secure UUIDs here. Use a current browser, over HTTPS or as a local file."
+                    );
+                    uuidGenerateButton.disabled = true;
+                    return;
+                }
+
+                const count = Number(uuidCount.value);
+
+                if (uuidCount.value.trim() === "" || !Number.isInteger(count) || count < 1 || count > 1000) {
+                    clearUuidResults();
+                    showError(uuidError, "Enter a whole number between 1 and 1000.");
+                    return;
+                }
+
+                hideError(uuidError);
+                uuidList = Array.from({ length: count }, () => crypto.randomUUID());
+                renderUuids();
+            }
+
+            uuidGenerateButton.addEventListener("click", generateUuids);
+            uuidCount.addEventListener("keydown", (e) => {
+                if (e.key === "Enter") generateUuids();
+            });
+            uuidUpper.addEventListener("change", renderUuids);
+            uuidNoHyphens.addEventListener("change", renderUuids);
+            uuidCopyButton.addEventListener("click", () => copyText(uuidCopyButton, uuidOutput.textContent));
+
+            // ── Base64 ──
+            const b64Input = document.getElementById("b64Input");
+            const b64Output = document.getElementById("b64Output");
+            const b64Stats = document.getElementById("b64Stats");
+            const b64Error = document.getElementById("b64Error");
+            const b64CopyButton = document.getElementById("b64Copy");
+            const b64SwapButton = document.getElementById("b64Swap");
+            const b64UrlSafe = document.getElementById("b64UrlSafe");
+            const b64UrlSafeLabel = document.getElementById("b64UrlSafeLabel");
+            const b64InputLabel = document.getElementById("b64InputLabel");
+            const b64OutputTitle = document.getElementById("b64OutputTitle");
+            const b64ModeRadios = document.querySelectorAll('input[name="b64Mode"]');
+
+            function b64Mode() {
+                return document.querySelector('input[name="b64Mode"]:checked').value;
+            }
+
+            function updateBase64() {
+                const encoding = b64Mode() === "encode";
+
+                b64InputLabel.textContent = encoding ? "Text" : "Base64";
+                b64OutputTitle.textContent = encoding ? (b64UrlSafe.checked ? "URL-safe Base64" : "Base64") : "Decoded text";
+                b64Input.placeholder = encoding
+                    ? "Type or paste text to encode..."
+                    : "Paste Base64 to decode (standard or URL-safe)...";
+                b64UrlSafe.disabled = !encoding;
+                b64UrlSafeLabel.classList.toggle("is-disabled", !encoding);
+                b64UrlSafeLabel.title = encoding ? "" : "Decoding accepts both standard and URL-safe Base64 automatically.";
+
+                const value = b64Input.value;
+
+                if (value === "") {
+                    b64Output.textContent = "";
+                    b64Stats.textContent = "";
+                    hideError(b64Error);
+                    b64CopyButton.disabled = true;
+                    b64SwapButton.disabled = true;
+                    return;
+                }
+
+                try {
+                    let result;
+
+                    if (encoding) {
+                        const bytes = utf8Encoder.encode(value);
+                        result = bytesToBase64(bytes);
+                        if (b64UrlSafe.checked) result = toUrlSafe(result);
+                        b64Stats.textContent = `${plural(bytes.length, "byte")} in → ${plural(result.length, "character")} out`;
+                    } else {
+                        const bytes = base64ToBytes(value);
+                        try {
+                            result = utf8Decoder.decode(bytes);
+                        } catch (err) {
+                            throw new Error("Decoded data is not valid UTF-8 text. It may be binary data such as an image.");
+                        }
+                        b64Stats.textContent = `${plural(bytes.length, "byte")} decoded`;
+                    }
+
+                    b64Output.textContent = result;
+                    hideError(b64Error);
+                    b64CopyButton.disabled = false;
+                    b64SwapButton.disabled = false;
+                } catch (e) {
+                    b64Output.textContent = "";
+                    b64Stats.textContent = encoding ? "Unable to encode" : "Unable to decode";
+                    showError(b64Error, e.message);
+                    b64CopyButton.disabled = true;
+                    b64SwapButton.disabled = true;
+                }
+            }
+
+            function swapBase64() {
+                if (!b64Output.textContent) return;
+                b64Input.value = b64Output.textContent;
+                const next = b64Mode() === "encode" ? "decode" : "encode";
+                document.querySelector(`input[name="b64Mode"][value="${next}"]`).checked = true;
+                updateBase64();
+                b64Input.focus();
+            }
+
+            b64Input.addEventListener("input", updateBase64);
+            b64UrlSafe.addEventListener("change", updateBase64);
+            b64ModeRadios.forEach((radio) => radio.addEventListener("change", updateBase64));
+            b64SwapButton.addEventListener("click", swapBase64);
+            b64CopyButton.addEventListener("click", () => copyText(b64CopyButton, b64Output.textContent));
+
+            // ── JWT Decoder ──
+            // Decode only. This tool never verifies signatures and never reports a token as verified.
+            // Nothing in this section stores, logs or transmits the token.
+            const jwtInput = document.getElementById("jwtInput");
+            const jwtError = document.getElementById("jwtError");
+            const jwtResult = document.getElementById("jwtResult");
+            const jwtStatus = document.getElementById("jwtStatus");
+            const jwtClaims = document.getElementById("jwtClaims");
+            const jwtHeaderOut = document.getElementById("jwtHeader");
+            const jwtPayloadOut = document.getElementById("jwtPayload");
+            const jwtSignatureOut = document.getElementById("jwtSignature");
+            const jwtSignatureStats = document.getElementById("jwtSignatureStats");
+            const jwtHeaderCopy = document.getElementById("jwtHeaderCopy");
+            const jwtPayloadCopy = document.getElementById("jwtPayloadCopy");
+            const jwtSignatureCopy = document.getElementById("jwtSignatureCopy");
+
+            const MAX_TOKEN_LENGTH = 65536;
+
+            function getToken() {
+                return jwtInput.value.trim().replace(/^Bearer\s+/i, "");
+            }
+
+            function shorten(text, max) {
+                return text.length > max ? `${text.slice(0, max)}…` : text;
+            }
+
+            // Strict Base64URL as JWTs require: URL-safe alphabet, no padding, canonical encoding.
+            function decodeBase64UrlStrict(text, label) {
+                if (!/^[A-Za-z0-9_-]*$/.test(text)) {
+                    throw new Error(
+                        `The ${label} contains characters that are not allowed in Base64URL. JWTs never use "=" padding, "+" or "/".`
+                    );
+                }
+                if (text.length % 4 === 1) {
+                    throw new Error(`The ${label} has a length that is impossible for Base64URL.`);
+                }
+
+                const padded = text.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (text.length % 4)) % 4);
+                const bytes = Uint8Array.from(atob(padded), (char) => char.charCodeAt(0));
+
+                // Rejects encodings with non-zero leftover bits, which decode but are not canonical
+                if (toUrlSafe(bytesToBase64(bytes)) !== text) {
+                    throw new Error(`The ${label} is not canonically Base64URL-encoded.`);
+                }
+                return bytes;
+            }
+
+            function decodeJsonObject(part, label) {
+                const bytes = decodeBase64UrlStrict(part, label);
+
+                let text;
+                try {
+                    text = utf8Decoder.decode(bytes);
+                } catch {
+                    throw new Error(`The ${label} is not valid UTF-8 text.`);
+                }
+
+                let value;
+                try {
+                    value = JSON.parse(text);
+                } catch {
+                    throw new Error(`The ${label} is not valid JSON.`);
+                }
+
+                if (value === null || typeof value !== "object" || Array.isArray(value)) {
+                    throw new Error(`The ${label} must be a JSON object.`);
+                }
+                return value;
+            }
+
+            function isNumericDate(value) {
+                return typeof value === "number" && Number.isFinite(value);
+            }
+
+            // Describes the exp / nbf time window only. iat is informational and never affects this.
+            function evaluateTimeClaims(claims, now) {
+                const hasExp = Object.hasOwn(claims, "exp");
+                const hasNbf = Object.hasOwn(claims, "nbf");
+
+                if (hasExp && !isNumericDate(claims.exp)) {
+                    return { kind: "bad", text: "Invalid exp claim" };
+                }
+                if (hasNbf && !isNumericDate(claims.nbf)) {
+                    return { kind: "bad", text: "Invalid nbf claim" };
+                }
+                if (hasExp && now >= claims.exp) {
+                    return { kind: "bad", text: `Expired ${formatDuration(now - claims.exp)} ago` };
+                }
+                if (hasNbf && now < claims.nbf) {
+                    return { kind: "warn", text: `Not active yet (starts in ${formatDuration(claims.nbf - now)})` };
+                }
+                if (hasExp) {
+                    return { kind: "ok", text: `Not expired (expires in ${formatDuration(claims.exp - now)})` };
+                }
+                return { kind: "warn", text: "No expiry (exp) claim" };
+            }
+
+            function formatDuration(totalSeconds) {
+                let s = Math.abs(Math.round(totalSeconds));
+                const days = Math.floor(s / 86400);
+                s %= 86400;
+                const hours = Math.floor(s / 3600);
+                s %= 3600;
+                const minutes = Math.floor(s / 60);
+                const seconds = s % 60;
+
+                const parts = [];
+                if (days) parts.push(`${days.toLocaleString()}d`);
+                if (hours) parts.push(`${hours}h`);
+                if (minutes && !days) parts.push(`${minutes}m`);
+                if (!days && !hours) parts.push(`${seconds}s`);
+                return parts.slice(0, 2).join(" ");
+            }
+
+            function describeTime(seconds, now) {
+                const date = new Date(seconds * 1000);
+                if (Number.isNaN(date.getTime())) return String(seconds);
+                const diff = seconds - now;
+                const relative = diff >= 0 ? `in ${formatDuration(diff)}` : `${formatDuration(diff)} ago`;
+                return `${date.toLocaleString()} (${relative})`;
+            }
+
+            function describeValue(value) {
+                if (typeof value === "string") return shorten(value, 300);
+                if (Array.isArray(value) && value.every((item) => typeof item === "string")) {
+                    return shorten(value.join(", "), 300);
+                }
+                return shorten(JSON.stringify(value), 300);
+            }
+
+            // Informational description of the signature's encoding. This is not a signature check.
+            function describeSignature(part, header) {
+                if (!part) {
+                    const isNone = typeof header.alg === "string" && header.alg.toLowerCase() === "none";
+                    return `Empty: this token is unsigned${isNone ? ' (alg "none")' : ""}.`;
+                }
+                try {
+                    const bytes = decodeBase64UrlStrict(part, "signature");
+                    return `${plural(part.length, "character")} · ${plural(bytes.length, "byte")} when decoded`;
+                } catch (err) {
+                    return err instanceof Error ? err.message : "The signature is not valid Base64URL.";
+                }
+            }
+
+            function addClaim(name, value, note) {
+                const row = document.createElement("div");
+                row.className = "claim";
+                const dt = document.createElement("dt");
+                dt.textContent = name;
+                const dd = document.createElement("dd");
+                dd.textContent = value;
+                if (note) {
+                    const noteEl = document.createElement("span");
+                    noteEl.className = "claim-note";
+                    noteEl.textContent = note;
+                    dd.append(noteEl);
+                }
+                row.append(dt, dd);
+                jwtClaims.append(row);
+            }
+
+            function setBadge(element, kind, text) {
+                element.className = `badge ${kind}`;
+                element.textContent = text;
+            }
+
+            function updateJwt() {
+                const token = getToken();
+
+                if (!token) {
+                    hideError(jwtError);
+                    jwtResult.classList.add("hidden");
+                    return;
+                }
+
+                try {
+                    if (token.length > MAX_TOKEN_LENGTH) {
+                        throw new Error(
+                            `The token is longer than ${MAX_TOKEN_LENGTH.toLocaleString()} characters, far larger than a normal JWT.`
+                        );
+                    }
+                    if (/\s/.test(token)) {
+                        throw new Error("The token contains spaces or line breaks. Paste it as one unbroken string.");
+                    }
+
+                    const parts = token.split(".");
+                    if (parts.length === 5) {
+                        throw new Error("This looks like an encrypted JWT (JWE), which can't be decoded without the key.");
+                    }
+                    if (parts.length !== 3) {
+                        throw new Error(`A JWT has 3 parts separated by dots, but this has ${parts.length}.`);
+                    }
+                    if (!parts[0] || !parts[1]) {
+                        throw new Error("The header or payload part of the token is empty.");
+                    }
+
+                    const header = decodeJsonObject(parts[0], "header");
+                    const payload = decodeJsonObject(parts[1], "payload");
+
+                    jwtHeaderOut.textContent = JSON.stringify(header, null, 4);
+                    jwtPayloadOut.textContent = JSON.stringify(payload, null, 4);
+                    jwtSignatureOut.textContent = parts[2] || "(empty)";
+                    jwtSignatureStats.textContent = describeSignature(parts[2], header);
+                    jwtSignatureCopy.disabled = !parts[2];
+
+                    // Claims summary, labelled by how each claim is treated
+                    jwtClaims.replaceChildren();
+                    const now = Date.now() / 1000;
+
+                    if (Object.hasOwn(header, "alg")) {
+                        const isNone = typeof header.alg === "string" && header.alg.toLowerCase() === "none";
+                        addClaim(
+                            "alg",
+                            describeValue(header.alg),
+                            isNone ? "From the header · unsigned token" : "From the header"
+                        );
+                    }
+                    ["iss", "sub", "aud"].forEach((name) => {
+                        if (Object.hasOwn(payload, name)) {
+                            addClaim(name, describeValue(payload[name]), "Shown only, not validated");
+                        }
+                    });
+                    if (Object.hasOwn(payload, "iat")) {
+                        addClaim(
+                            "iat",
+                            isNumericDate(payload.iat) ? describeTime(payload.iat, now) : describeValue(payload.iat),
+                            isNumericDate(payload.iat) ? "Informational only" : "Not a valid number; informational only"
+                        );
+                    }
+                    ["nbf", "exp"].forEach((name) => {
+                        if (Object.hasOwn(payload, name)) {
+                            const valid = isNumericDate(payload[name]);
+                            addClaim(
+                                name,
+                                valid ? describeTime(payload[name], now) : describeValue(payload[name]),
+                                valid ? "Compared with your device clock" : "Invalid: must be a number (NumericDate)"
+                            );
+                        }
+                    });
+                    if (!jwtClaims.children.length) addClaim("info", "No standard claims found.");
+
+                    const time = evaluateTimeClaims(payload, now);
+                    setBadge(jwtStatus, time.kind, time.text);
+
+                    hideError(jwtError);
+                    jwtResult.classList.remove("hidden");
+                } catch (e) {
+                    jwtResult.classList.add("hidden");
+                    showError(jwtError, e instanceof Error ? e.message : "The token could not be decoded.");
+                }
+            }
+
+            jwtInput.addEventListener("input", updateJwt);
+            jwtHeaderCopy.addEventListener("click", () => copyText(jwtHeaderCopy, jwtHeaderOut.textContent));
+            jwtPayloadCopy.addEventListener("click", () => copyText(jwtPayloadCopy, jwtPayloadOut.textContent));
+            jwtSignatureCopy.addEventListener("click", () => {
+                const signature = getToken().split(".")[2];
+                if (signature) copyText(jwtSignatureCopy, signature);
+            });
+
+            // ── Character Counter ──
+            const countInput = document.getElementById("countInput");
+            const countClear = document.getElementById("countClear");
+            const countFields = {
+                chars: document.getElementById("countChars"),
+                noSpaces: document.getElementById("countNoSpaces"),
+                words: document.getElementById("countWords"),
+                lines: document.getElementById("countLines"),
+                paragraphs: document.getElementById("countParagraphs"),
+                bytes: document.getElementById("countBytes"),
+            };
+
+            // Uses the shared grapheme counter. Shows "—" when Intl.Segmenter is unavailable; no fallback.
+            function countGraphemes(text) {
+                return graphemeSegmenter ? graphemeLength(text) : null;
+            }
+
+            function updateCounter() {
+                const text = countInput.value;
+                const values = {
+                    chars: countGraphemes(text),
+                    noSpaces: countGraphemes(text.replace(/\s/g, "")),
+                    words: (text.match(/\S+/g) || []).length,
+                    lines: text ? text.split(/\r\n|\r|\n/).length : 0,
+                    paragraphs: text.split(/(?:\r?\n\s*){2,}/).filter((p) => p.trim()).length,
+                    bytes: utf8Encoder.encode(text).length,
+                };
+
+                Object.keys(countFields).forEach((key) => {
+                    countFields[key].textContent = values[key] === null ? "—" : values[key].toLocaleString();
+                });
+            }
+
+            if (!graphemeSegmenter) {
+                showError(document.getElementById("countError"), SEGMENTER_UNSUPPORTED_MESSAGE);
+            }
+
+            countInput.addEventListener("input", updateCounter);
+            countClear.addEventListener("click", () => {
+                countInput.value = "";
+                updateCounter();
+                countInput.focus();
+            });
+
+            // ── Start up ──
+            showCompatBanner();
             update();
             updateJsonConverter();
             updateJsonFormatter();
+            updateBase64();
+            updateJwt();
+            updateCounter();
+            generateUuids();
+
+            const initialTab = location.hash.slice(1);
+            const initialPanel = initialTab ? document.getElementById(initialTab) : null;
+            if (initialPanel && initialPanel.classList.contains("tool-panel")) {
+                activateTab(initialTab);
+            }
         </script>
     </body>
 </html>
